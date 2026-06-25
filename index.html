@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fermi cafe AI講座 | 生成AI体験会</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design tokens (IKEA Skapa–inspired) ── */
+    :root {
+      --yellow:        #ffdb00;
+      --yellow-light:  #fff094;
+      --blue:          #0159a3;
+      --off-white:     #fffefb;
+      --pure-white:    #ffffff;
+      --mid-grey:      #818181;
+      --near-black:    #111111;
+      --border:        #dadada;
+      --radius-box:    8px;
+      --radius-content:2px;
+      --font:          "Noto Sans JP", "Noto Sans", Roboto, system-ui, sans-serif;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--off-white);
+      color: var(--near-black);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Layout ── */
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 80px 0; }
+
+    /* ── Header / Nav ── */
+    header {
+      background: var(--pure-white);
+      border-bottom: 2px solid var(--near-black);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .logo {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .logo span {
+      display: inline-block;
+      background: var(--yellow);
+      padding: 2px 8px;
+      border-radius: var(--radius-content);
+    }
+    nav a {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--near-black);
+      margin-left: 28px;
+    }
+    nav a:hover { text-decoration: none; color: var(--blue); }
+
+    /* ── Hero ── */
+    .hero {
+      background: var(--yellow);
+      padding: 80px 0 60px;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-tag {
+      font-size: 13.33px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: 51px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -1.48px;
+      margin-bottom: 24px;
+    }
+    .hero p {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.62;
+      max-width: 560px;
+      margin-bottom: 36px;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--near-black);
+      color: var(--pure-white);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px 32px;
+      border-radius: var(--radius-content);
+      transition: background 0.15s;
+    }
+    .btn-primary:hover {
+      background: var(--blue);
+      text-decoration: none;
+      color: var(--pure-white);
+    }
+    .hero-badge {
+      background: var(--near-black);
+      color: var(--yellow);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 24px;
+      border-radius: var(--radius-box);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .hero-badge .big { font-size: 36px; font-weight: 700; display: block; line-height: 1.1; }
+
+    /* ── About ── */
+    .about { background: var(--pure-white); }
+    .section-label {
+      font-size: 13.33px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mid-grey);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.96px;
+      margin-bottom: 24px;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
+      margin-top: 50px;
+    }
+    .about-card {
+      background: var(--off-white);
+      padding: 32px 28px;
+    }
+    .about-card-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+    .about-card h3 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.54px;
+      margin-bottom: 12px;
+    }
+    .about-card p {
+      font-size: 14px;
+      line-height: 1.57;
+      color: #333;
+    }
+
+    /* ── Events ── */
+    .events { background: var(--off-white); }
+    .events-list { margin-top: 50px; display: flex; flex-direction: column; gap: 2px; }
+    .event-item {
+      background: var(--pure-white);
+      display: grid;
+      grid-template-columns: 160px 1fr auto;
+      gap: 24px;
+      align-items: center;
+      padding: 28px 32px;
+      border-left: 4px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .event-item:hover { border-left-color: var(--yellow); }
+    .event-date {
+      font-size: 13.33px;
+      font-weight: 700;
+      color: var(--mid-grey);
+    }
+    .event-date .day {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--near-black);
+      letter-spacing: -0.54px;
+      display: block;
+      margin-top: 4px;
+    }
+    .event-info h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .event-info p {
+      font-size: 14px;
+      color: var(--mid-grey);
+    }
+    .event-tag {
+      display: inline-block;
+      font-size: 13.33px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-content);
+      white-space: nowrap;
+    }
+    .tag-free { background: var(--yellow); color: var(--near-black); }
+    .tag-upcoming { background: var(--blue); color: var(--pure-white); }
+
+    /* ── What you'll get ── */
+    .outcomes { background: var(--near-black); color: var(--pure-white); }
+    .outcomes .section-label { color: var(--yellow); }
+    .outcomes .section-title { color: var(--pure-white); }
+    .outcome-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 50px;
+    }
+    .outcome-card {
+      background: #1e1e1e;
+      padding: 32px 28px;
+    }
+    .outcome-num {
+      font-size: 51px;
+      font-weight: 700;
+      color: var(--yellow);
+      line-height: 1;
+      margin-bottom: 12px;
+      letter-spacing: -1.48px;
+    }
+    .outcome-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .outcome-card p {
+      font-size: 14px;
+      line-height: 1.57;
+      color: #ccc;
+    }
+
+    /* ── Instructor ── */
+    .instructor { background: var(--pure-white); }
+    .instructor-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+      margin-top: 50px;
+    }
+    .instructor-avatar {
+      background: var(--yellow);
+      border-radius: var(--radius-box);
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+    }
+    .instructor-name {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.96px;
+      margin-bottom: 8px;
+    }
+    .instructor-role {
+      font-size: 14px;
+      color: var(--mid-grey);
+      margin-bottom: 24px;
+    }
+    .instructor-bio {
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .instructor-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .inst-tag {
+      background: var(--off-white);
+      border: 2px solid var(--border);
+      font-size: 13.33px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-content);
+    }
+
+    /* ── Access ── */
+    .access { background: var(--off-white); }
+    .access-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+      margin-top: 50px;
+    }
+    .access-map {
+      background: var(--border);
+      border-radius: var(--radius-box);
+      aspect-ratio: 16/10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--mid-grey);
+      font-weight: 700;
+    }
+    .access-details dt {
+      font-size: 13.33px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--mid-grey);
+      margin-top: 20px;
+    }
+    .access-details dt:first-child { margin-top: 0; }
+    .access-details dd {
+      font-size: 16px;
+      font-weight: 400;
+      margin-top: 4px;
+    }
+    .access-details dd strong {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.54px;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      background: var(--yellow);
+      text-align: center;
+      padding: 80px 0;
+    }
+    .cta h2 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.96px;
+      margin-bottom: 16px;
+    }
+    .cta p {
+      font-size: 20px;
+      line-height: 1.62;
+      margin-bottom: 36px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--near-black);
+      color: var(--mid-grey);
+      padding: 44px 0;
+      font-size: 14px;
+    }
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo { color: var(--pure-white); font-weight: 700; }
+
+    /* ── Responsive ── */
+    @media (max-width: 896px) {
+      .hero h1 { font-size: 36px; }
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-badge { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 2px; }
+      .event-item { grid-template-columns: 120px 1fr; }
+      .event-item .event-tag { display: none; }
+      .outcome-grid { grid-template-columns: 1fr; }
+      .instructor-inner { grid-template-columns: 1fr; }
+      .access-inner { grid-template-columns: 1fr; }
+      footer .container { flex-direction: column; gap: 12px; text-align: center; }
+    }
+    @media (max-width: 530px) {
+      section { padding: 60px 0; }
+      .hero { padding: 60px 0 44px; }
+      .hero h1 { font-size: 28px; }
+      .section-title { font-size: 25px; }
+      .event-item { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="container">
+      <div class="logo"><span>fermi cafe</span>&nbsp;AI講座</div>
+      <nav>
+        <a href="#events">イベント</a>
+        <a href="#instructor">講師</a>
+        <a href="#access">アクセス</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div>
+          <p class="hero-tag">fermi cafe × 生成AI</p>
+          <h1>AIと一緒に<br>「わかる」を<br>つくろう</h1>
+          <p>プログラミング不要。初心者歓迎。<br>1時間で体験できる実践型AI講座を<br>つくばのfermi cafeで定期開催中。</p>
+          <a href="#events" class="btn-primary">次回イベントを見る</a>
+        </div>
+        <div class="hero-badge">
+          <span class="big">1時間</span>
+          で体験できる<br>初心者向けAI講座
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── About ── -->
+  <section class="about" id="about">
+    <div class="container">
+      <p class="section-label">About</p>
+      <h2 class="section-title">AIは難しくない。<br>一緒に体験すれば、わかる。</h2>
+      <p style="font-size:20px; line-height:1.62; max-width:640px;">
+        このAI講座は、「AIって気になるけど、何から始めればいいか分からない」という方のための場所です。
+        答えを覚えるより、自分に合った使い方を見つけることを大切にしています。
+      </p>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-card-icon">🤖</div>
+          <h3>AIを体験する</h3>
+          <p>ChatGPT・Claude などのAIを実際に操作。理論より先に「動かしてみる」ことを重視します。</p>
+        </div>
+        <div class="about-card">
+          <div class="about-card-icon">💡</div>
+          <h3>自分に合う使い方を見つける</h3>
+          <p>図解・音声・動画など、情報を「わかる形」に変換。自分のスタイルで理解を深めます。</p>
+        </div>
+        <div class="about-card">
+          <div class="about-card-icon">☕</div>
+          <h3>カフェでリラックスして学ぶ</h3>
+          <p>堅苦しくない雰囲気で、気軽に質問できます。定員5名の少人数制で丁寧にサポート。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Events ── -->
+  <section class="events" id="events">
+    <div class="container">
+      <p class="section-label">Events</p>
+      <h2 class="section-title">開催予定のイベント</h2>
+      <div class="events-list">
+
+        <div class="event-item">
+          <div class="event-date">
+            2026年6月
+            <span class="day">25日(水)</span>
+            19:00〜20:00
+          </div>
+          <div class="event-info">
+            <h3>AIエージェントでWebサイト公開体験</h3>
+            <p>AIエージェントを使って実際にWebサイトを公開。プログラミング不要で「作る→公開する」を体験します。</p>
+          </div>
+          <span class="event-tag tag-upcoming">本日開催</span>
+        </div>
+
+        <div class="event-item">
+          <div class="event-date">
+            2026年6月
+            <span class="day">28日(日)</span>
+            14:00〜15:00
+          </div>
+          <div class="event-info">
+            <h3>AIと見つける自分に合った理解のしかた</h3>
+            <p>法律もサッカーも「わかる形」に変えてみた。図・音声・動画でAIの可能性を体験します。</p>
+          </div>
+          <span class="event-tag tag-free">参加費無料</span>
+        </div>
+
+        <div class="event-item">
+          <div class="event-date">
+            2026年7月
+            <span class="day">9日(木)</span>
+            18:00〜19:00
+          </div>
+          <div class="event-info">
+            <h3>自分だけのAIキャラクターを作って会話してみる</h3>
+            <p>好きな性格や設定を考えながら、オリジナルAIキャラクターを作成。AI初心者でも楽しく参加できます。</p>
+          </div>
+          <span class="event-tag tag-free">参加費無料</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Outcomes ── -->
+  <section class="outcomes">
+    <div class="container">
+      <p class="section-label">What you'll get</p>
+      <h2 class="section-title">参加するとどう変わる？</h2>
+      <div class="outcome-grid">
+        <div class="outcome-card">
+          <div class="outcome-num">01</div>
+          <h3>AIを「使う側」になれる</h3>
+          <p>「AIって何ができるの？」から「こう使えばいいんだ」へ。調べる道具から、理解を助けるパートナーへ。</p>
+        </div>
+        <div class="outcome-card">
+          <div class="outcome-num">02</div>
+          <h3>自分に合った学び方が見つかる</h3>
+          <p>図が分かりやすい人、音声の方が頭に入る人。AIで自分のスタイルを発見するきっかけになります。</p>
+        </div>
+        <div class="outcome-card">
+          <div class="outcome-num">03</div>
+          <h3>難しい情報を「わかる形」にできる</h3>
+          <p>長い文章を箇条書きに、難しい法律を図解に。情報を変換して、理解しやすくする技を身につけます。</p>
+        </div>
+        <div class="outcome-card">
+          <div class="outcome-num">04</div>
+          <h3>「私にもできそう」という自信がつく</h3>
+          <p>専門知識は不要。少人数で丁寧にサポート。「難しそう」が「楽しそう」に変わる体験ができます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Instructor ── -->
+  <section class="instructor" id="instructor">
+    <div class="container">
+      <p class="section-label">Instructor</p>
+      <h2 class="section-title">講師紹介</h2>
+      <div class="instructor-inner">
+        <div class="instructor-avatar">👩‍💻</div>
+        <div>
+          <h3 class="instructor-name">黒野 亜矢子</h3>
+          <p class="instructor-role">生成AI活用講師 / fermi cafe AI講座主宰</p>
+          <p class="instructor-bio">
+            地域で生成AI活用を広める活動を続け、fermi cafeで生成AI講座を定期開催。
+            初心者にもわかりやすい実践型講座を行っています。<br><br>
+            「AIを学ぶ」より「AIと一緒につくる」を大切に、参加者一人ひとりに寄り添った
+            サポートを心がけています。
+          </p>
+          <div class="instructor-tags">
+            <span class="inst-tag">初心者歓迎</span>
+            <span class="inst-tag">生成AI</span>
+            <span class="inst-tag">実践型講座</span>
+            <span class="inst-tag">つくば</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Access ── -->
+  <section class="access" id="access">
+    <div class="container">
+      <p class="section-label">Access</p>
+      <h2 class="section-title">会場・参加費</h2>
+      <div class="access-inner">
+        <div class="access-map">📍 fermi cafe<br>つくば市</div>
+        <dl class="access-details">
+          <dt>会場</dt>
+          <dd><strong>fermi cafe</strong></dd>
+
+          <dt>定員</dt>
+          <dd><strong>5名</strong>（少人数制）</dd>
+
+          <dt>イベント参加費</dt>
+          <dd><strong>無料</strong></dd>
+
+          <dt>fermi cafe 利用料金</dt>
+          <dd>
+            大人 <strong>500円</strong><br>
+            小学生〜大学院生 <strong>300円</strong>
+          </dd>
+
+          <dt>対象</dt>
+          <dd>初心者歓迎・プログラミング不要</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta">
+    <div class="container">
+      <h2>まずは体験してみませんか？</h2>
+      <p>「私にもできそう」と感じたその気持ちが、はじまりです。<br>次回イベントは Peatix からお申し込みいただけます。</p>
+      <a href="#events" class="btn-primary">イベント一覧を見る</a>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <div class="container">
+      <span class="footer-logo">fermi cafe AI講座</span>
+      <span>© 2026 Ayako Kurono. All rights reserved.</span>
+    </div>
+  </footer>
+
+</body>
+</html>
